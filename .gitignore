@@ -1,0 +1,32 @@
+# Windows & OS artifacts
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+*.lnk
+*.log
+*.tmp
+*.bak
+*.local
+
+# Personal Windows registry & system backups (never commit host state)
+system/backups/*
+!system/backups/.gitkeep
+
+# Node / WebGL2 / Vite
+node_modules/
+dist/
+.vite/
+.parcel-cache/
+npm-debug.log*
+
+# Rust / Tauri v2
+target/
+apps/frontier-shell/src-tauri/target/
+*.pdb
+
+# IDE / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
