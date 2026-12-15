@@ -1,0 +1,15 @@
+{
+  "ShowSeconds": 0,
+  "TimeFormat": "HH:mm",
+  "DateFormat": "ddd · dd MMM",
+  "TopLine": "%time%",
+  "BottomLine": "%date%",
+  "TimeStyle.FontFamily": "JetBrains Mono",
+  "TimeStyle.FontSize": 12,
+  "TimeStyle.TextColor": "#E6D9BE",
+  "DateStyle.FontFamily": "JetBrains Mono",
+  "DateStyle.FontSize": 10,
+  "DateStyle.TextColor": "#C89F5D",
+  "MaxWidth": 110,
+  "TextSpacing": 1
+}

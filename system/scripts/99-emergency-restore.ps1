@@ -83,7 +83,41 @@ foreach ($target in $TargetProcesses) {
     }
 }
 
-# 3. Restart Windows Explorer cleanly
+# 3. Restore default Windows cursor scheme if FrontierOS cursors are active
+$cursorsKey = 'HKCU:\Control Panel\Cursors'
+if (Test-Path $cursorsKey) {
+    try {
+        $currentScheme = (Get-ItemProperty -Path $cursorsKey -Name '(Default)' -ErrorAction SilentlyContinue).'(Default)'
+        if ($currentScheme -eq 'FrontierOS') {
+            Set-ItemProperty -Path $cursorsKey -Name '(Default)' -Value '' -Type String
+            Set-ItemProperty -Path $cursorsKey -Name 'Scheme Source' -Value 0 -Type DWord
+            foreach ($role in @('Arrow', 'Hand', 'Wait', 'AppStarting', 'IBeam')) {
+                Set-ItemProperty -Path $cursorsKey -Name $role -Value '' -Type ExpandString
+            }
+
+            if (-not ([System.Management.Automation.PSTypeName]'FrontierRestoreCursorApi').Type) {
+                Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class FrontierRestoreCursorApi {
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
+}
+"@
+            }
+            $null = [FrontierRestoreCursorApi]::SystemParametersInfo(0x0057, 0, [IntPtr]::Zero, 0x02)
+            Write-Host ' [RESTORED]    Windows default cursor scheme (SPI_SETCURSORS)' -ForegroundColor Green
+        }
+        else {
+            Write-Host ' [SKIPPED]     Cursor scheme is not FrontierOS' -ForegroundColor DarkGray
+        }
+    }
+    catch {
+        Write-Host (' [WARN]        Could not reset cursor scheme: ' + $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
+
+# 4. Restart Windows Explorer cleanly
 Write-Host '--------------------------------------------------------------------' -ForegroundColor DarkGray
 try {
     $explorers = @(Get-Process -Name 'explorer' -ErrorAction SilentlyContinue)
