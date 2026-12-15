@@ -19,6 +19,7 @@ dist/
 .vite/
 .parcel-cache/
 npm-debug.log*
+apps/frontier-wallpaper/frontier-wallpaper.zip
 
 # Rust / Tauri v2
 target/

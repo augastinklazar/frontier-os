@@ -50,7 +50,7 @@ Every layer is engineered around a strict hardware envelope so the host stays re
 | Phase | Scope | Status |
 | :--- | :--- | :--- |
 | **Phase 0** | Monorepo scaffold, unified design tokens (`docs/DESIGN_TOKENS.md`), Windows System Restore & registry backup (`00-backup-windows.ps1`), emergency kill switch (`99-emergency-restore.ps1`). | **Complete** |
-| **Phase 1** | `frontier-wallpaper` — Lively WebGL2 frontier vista, dynamic time-of-day cycle, dust/ember particles, `livelyPropertyListener` controls, Iris Xe VRAM profiling. | Planned |
+| **Phase 1** | `frontier-wallpaper` — Lively WebGL2 frontier vista, dynamic time-of-day cycle, dust/ember particles, `livelyPropertyListener` controls, Iris Xe GPU pinning & deploy script (`01-deploy-wallpaper.ps1`). | **Complete** |
 | **Phase 2** | `frontier-shell` — Tauri v2 + Rust overlay (`FrontierShell.exe`), radial weapon wheel, Camp Telemetry HUD (`JetBrains Mono`), Dead Eye focus mode, 16-cue WASAPI-aware foley engine. | Planned |
 | **Phase 3** | Native Windows polish — Windhawk Taskbar/Start/Notification JSONs, Nilesoft Shell `.nss` context menus, custom Western cursors, and font deployment. | Planned |
 | **Phase 4** | End-to-end soak test on Windows 11 26H2 (`< 60 MB VRAM`, `< 70 MB RAM`, 0% idle spike), game-mode handoff verification, and release packaging. | Planned |
