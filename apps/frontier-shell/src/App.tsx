@@ -404,12 +404,47 @@ export default function App() {
 
   // Report live interactive rects to Tauri v2 host for desktop click-through
   useEffect(() => {
+    const isInteractiveNodeVisible = (node: HTMLElement): boolean => {
+      const style = window.getComputedStyle(node);
+      if (
+        style.pointerEvents === 'none' ||
+        style.visibility === 'hidden' ||
+        style.visibility === 'collapse' ||
+        style.display === 'none'
+      ) {
+        return false;
+      }
+
+      // Compound ancestor opacity because CSS opacity does not inherit, while display:none hides subtrees.
+      // Do not reject on ancestor pointerEvents === 'none' since pointer-events is inherited and
+      // children like TelegramToast and DeadEye watch explicitly opt back in with pointer-events-auto.
+      let effectiveOpacity = 1;
+      let current: HTMLElement | null = node;
+      while (current) {
+        const currentStyle = current === node ? style : window.getComputedStyle(current);
+        if (currentStyle.display === 'none') {
+          return false;
+        }
+        const opacity = Number.parseFloat(currentStyle.opacity);
+        if (Number.isFinite(opacity)) {
+          effectiveOpacity *= opacity;
+          if (effectiveOpacity < 0.05) {
+            return false;
+          }
+        }
+        current = current.parentElement;
+      }
+
+      return true;
+    };
+
     const report = () => {
       const nodes = document.querySelectorAll<HTMLElement>('[data-interactive-region]');
       const rects: InteractiveRect[] = [];
       nodes.forEach((node) => {
         const id = node.getAttribute('data-interactive-region');
         if (!id) return;
+        if (!isInteractiveNodeVisible(node)) return;
         const r = node.getBoundingClientRect();
         if (r.width > 0 && r.height > 0) {
           rects.push({

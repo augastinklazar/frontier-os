@@ -216,7 +216,7 @@ export function WeaponWheel({
         {/* Interactive Radial SVG Wheel Container */}
         <div
           ref={wheelBoxRef}
-          data-interactive-region="weapon-wheel"
+          data-interactive-region={isOpen ? 'weapon-wheel' : undefined}
           className={`relative w-[min(460px,90vw)] h-[min(460px,90vw)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isOpen ? 'scale-100' : 'scale-92'
           }`}
