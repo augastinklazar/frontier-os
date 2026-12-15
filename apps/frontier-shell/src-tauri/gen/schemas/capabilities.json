@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Capability for FrontierShell transparent overlay window","local":true,"windows":["main"],"permissions":["core:default","core:event:default","global-shortcut:default"]}}

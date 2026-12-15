@@ -1,16 +1,37 @@
-# Frontier Shell (Phase 2)
+# Frontier Shell (Phase 2B)
 
-Tauri v2 + Rust lightweight interactive desktop overlay (`FrontierShell.exe`) for **FrontierOS**.
+Tauri v2 + Rust transparent desktop overlay (`FrontierShell.exe`) for **FrontierOS** on **Windows 11 26H2**.
 
-## Planned Capabilities
-- **Radial Weapon-Wheel Launcher:** Weighted spring radial menu triggered by global hotkey (`Alt+Space` / customizable), launching pinned apps, tools, and system actions.
-- **Camp Telemetry HUD:** Tabular-numeric (`JetBrains Mono`) live CPU, RAM, VRAM, battery, and clock ledger rendered with zero layout thrash.
-- **Dead Eye Focus Mode:** Instant desktop dimming / sepia-crimson vignette + focus timer & DND toggle.
-- **Acoustic Foley Engine:** Preloaded 16-cue WAV audio bank (40–180 ms, ±4% pitch randomization) with WASAPI media-ducking and fullscreen auto-mute.
+## Capabilities
+- **Transparent Click-Through Overlay (`?mode=overlay`):** Fits primary monitor work area (`alwaysOnTop`, `skipTaskbar`, borderless, zero shadow). Reports live interactive DOM rects to Rust, which runs a `30ms` DPI-aware Win32 `GetCursorPos` hitbox check and toggles `set_ignore_cursor_events`.
+- **Real Windows Telemetry (`sysinfo` + `GetSystemPowerStatus`):** Streams live CPU %, RAM used/8 GB, Battery % & charging state, and Network throughput every `1500ms`.
+- **Weapon Wheel, Dead Eye & Arthur's Ledger:** Launches real Windows 11 apps/URIs (`wt.exe`, `explorer.exe`, default browser, `spotify:`, `ms-settings:`, `ms-screenclip:`, `LockWorkStation`, `SetSuspendState`) backed by user-editable `%APPDATA%\FrontierOS\frontier-actions.json`.
+- **Global Hotkeys & System Tray:**
+  - `Alt+Space` — Toggle Weapon Wheel
+  - `Ctrl+Shift+D` — Toggle Dead Eye Mode
+  - `Ctrl+Shift+J` — Toggle Arthur's Ledger
+  - `Ctrl+Alt+Shift+R` — Kill Switch (unregisters shortcuts and exits cleanly)
+  - System Tray menu: Show/Hide HUD, Toggle Foley Mute, Reload Actions Config, Quit.
 
-## Architecture & Hardware Budget
-- **Window model:** Click-through transparent WebView2 overlay (`WS_EX_TRANSPARENT` / `WS_EX_LAYERED` toggleable on hotkey).
-- **RAM cap:** `< 45 MB` resident footprint (shared WebView2 runtime, no Electron).
-- **VRAM cap:** `< 22 MB` (compositor-only `transform` / `opacity` animations).
+## Development, Test & Build
+Use `npm.cmd` / `npx.cmd` in Windows PowerShell when `.ps1` script execution is restricted:
 
-> Status: Placeholder scaffold (Phase 0). Implementation begins in Phase 2.
+```powershell
+cd apps\frontier-shell
+npm.cmd install
+npm.cmd test                      # Runs src/utils/frontier.test.ts (7 tests)
+npm.cmd run lint                  # TypeScript typecheck (tsc --noEmit)
+npm.cmd run build                 # Production frontend bundle -> dist/
+npm.cmd run tauri dev             # Launch transparent overlay dev window
+npm.cmd run tauri build -- --no-bundle  # Compile release FrontierShell.exe
+```
+
+## Windows 11 GPU Pinning & Startup Setup
+Run from the repository root after building `FrontierShell.exe`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\system\scripts\02-setup-frontiershell.ps1 -RegisterStartup
+```
+
+- Pins `FrontierShell.exe` to **Power Saving GPU (Intel Iris Xe)** in `HKCU:\Software\Microsoft\DirectX\UserGpuPreferences` (`GpuPreference=1;`).
+- Optionally registers or removes (`-RemoveStartup`) a Startup shortcut.

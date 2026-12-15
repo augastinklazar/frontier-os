@@ -1,0 +1,82 @@
+use crate::actions::ActionsState;
+use serde::Serialize;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::TrayIconBuilder;
+use tauri::{AppHandle, Emitter, Manager};
+use tauri_plugin_global_shortcut::GlobalShortcutExt;
+
+#[derive(Clone, Serialize)]
+struct TrayToastPayload<'a> {
+    kicker: &'a str,
+    title: String,
+    detail: String,
+    tone: &'a str,
+}
+
+pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+    let toggle_hud = MenuItem::with_id(app, "toggle_hud", "Show / Hide HUD", true, None::<&str>)?;
+    let toggle_mute = MenuItem::with_id(app, "toggle_mute", "Toggle Foley Mute", true, None::<&str>)?;
+    let reload_cfg = MenuItem::with_id(
+        app,
+        "reload_actions",
+        "Reload Actions Config",
+        true,
+        None::<&str>,
+    )?;
+    let sep = PredefinedMenuItem::separator(app)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit FrontierShell", true, None::<&str>)?;
+
+    let menu = Menu::with_items(app, &[&toggle_hud, &toggle_mute, &reload_cfg, &sep, &quit])?;
+
+    let mut builder = TrayIconBuilder::with_id("frontier-shell-tray")
+        .menu(&menu)
+        .tooltip("FrontierShell — FrontierOS Overlay")
+        .show_menu_on_left_click(true)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "toggle_hud" => {
+                let _ = app.emit("frontier:toggle-hud", ());
+            }
+            "toggle_mute" => {
+                let _ = app.emit("frontier:toggle-mute", ());
+            }
+            "reload_actions" => {
+                let state = app.state::<ActionsState>();
+                match state.reload() {
+                    Ok(count) => {
+                        let _ = app.emit(
+                            "frontier:toast",
+                            TrayToastPayload {
+                                kicker: "CONFIG RELOADED",
+                                title: format!("Loaded {count} Frontier Actions"),
+                                detail: state.config_path_display(),
+                                tone: "brass",
+                            },
+                        );
+                    }
+                    Err(err) => {
+                        let _ = app.emit(
+                            "frontier:toast",
+                            TrayToastPayload {
+                                kicker: "CONFIG ERROR",
+                                title: "Failed to Reload Actions".to_string(),
+                                detail: err,
+                                tone: "crimson",
+                            },
+                        );
+                    }
+                }
+            }
+            "quit" => {
+                let _ = app.global_shortcut().unregister_all();
+                app.exit(0);
+            }
+            _ => {}
+        });
+
+    if let Some(icon) = app.default_window_icon().cloned() {
+        builder = builder.icon(icon);
+    }
+
+    builder.build(app)?;
+    Ok(())
+}
