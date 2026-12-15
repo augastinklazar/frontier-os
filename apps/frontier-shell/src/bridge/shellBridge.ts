@@ -66,6 +66,8 @@ export interface ShellBridge {
   getTelemetry(): Promise<ShellTelemetry>;
   executeAction(actionId: string, payload?: Record<string, unknown>): Promise<ActionResult>;
   setFocusAssist(enabled: boolean): Promise<void>;
+  setFoleyMuted?(muted: boolean): Promise<void>;
+  setFoleyVolume?(volume: number): Promise<void>;
   reportInteractiveRects(rects: InteractiveRect[]): void;
   onHostEvent(listener: (event: HostEvent) => void): () => void;
   dispose(): void;

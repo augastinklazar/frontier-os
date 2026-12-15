@@ -1,4 +1,5 @@
 use crate::actions::ActionsState;
+use crate::os_foley::OsFoleyState;
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
@@ -37,7 +38,22 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 let _ = app.emit("frontier:toggle-hud", ());
             }
             "toggle_mute" => {
+                let foley = app.state::<OsFoleyState>();
+                let now_muted = foley.toggle_muted();
                 let _ = app.emit("frontier:toggle-mute", ());
+                let _ = app.emit(
+                    "frontier:toast",
+                    TrayToastPayload {
+                        kicker: "PROVISIONS",
+                        title: if now_muted {
+                            "OS Foley Muted".to_string()
+                        } else {
+                            "OS Foley Active".to_string()
+                        },
+                        detail: "System Tray audio guard updated.".to_string(),
+                        tone: "brass",
+                    },
+                );
             }
             "reload_actions" => {
                 let state = app.state::<ActionsState>();
@@ -67,6 +83,7 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                 }
             }
             "quit" => {
+                app.state::<OsFoleyState>().shutdown();
                 let _ = app.global_shortcut().unregister_all();
                 app.exit(0);
             }

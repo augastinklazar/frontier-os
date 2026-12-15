@@ -130,6 +130,14 @@ export class TauriShellBridge implements ShellBridge {
     this.emit({ type: 'focusAssistChanged', enabled });
   }
 
+  public async setFoleyMuted(muted: boolean): Promise<void> {
+    await invoke('set_foley_muted', { muted }).catch(() => {});
+  }
+
+  public async setFoleyVolume(volume: number): Promise<void> {
+    await invoke('set_foley_volume', { volume }).catch(() => {});
+  }
+
   public reportInteractiveRects(rects: InteractiveRect[]): void {
     const signature = rects
       .map((r) => `${r.id}:${r.x},${r.y},${r.width},${r.height}`)

@@ -1,10 +1,11 @@
+use crate::os_foley::OsFoleyState;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 #[derive(Debug, Clone, Serialize)]
@@ -219,6 +220,7 @@ pub fn execute_action(
     let _ = payload;
 
     if action_id == "system:kill-switch" {
+        app.state::<OsFoleyState>().shutdown();
         let _ = app.global_shortcut().unregister_all();
         app.exit(0);
         return ActionResult {

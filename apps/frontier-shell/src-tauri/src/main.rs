@@ -1,12 +1,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod actions;
+mod audio_guard;
 mod hit_test;
+mod os_foley;
 mod telemetry;
 mod tray;
 
 use actions::ActionsState;
 use hit_test::HitTestState;
+use os_foley::OsFoleyState;
 use tauri::{Emitter, Manager, PhysicalPosition, PhysicalSize};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 use telemetry::TelemetryState;
@@ -30,6 +33,7 @@ fn main() {
         .manage(TelemetryState::new())
         .manage(ActionsState::load_or_create())
         .manage(HitTestState::new())
+        .manage(OsFoleyState::new())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(move |app, shortcut, event| {
@@ -43,6 +47,7 @@ fn main() {
                     } else if shortcut == &sc_ledger {
                         let _ = app.emit("frontier:toggle-ledger", ());
                     } else if shortcut == &sc_kill {
+                        app.state::<OsFoleyState>().shutdown();
                         let _ = app.global_shortcut().unregister_all();
                         app.exit(0);
                     }
@@ -77,8 +82,11 @@ fn main() {
 
             tray::build_tray(app_handle)?;
 
+            let foley = app.state::<OsFoleyState>();
+            foley.start_win_event_hook();
+
             let telemetry = app.state::<TelemetryState>();
-            telemetry.start_streaming(app_handle.clone());
+            telemetry.start_streaming(app_handle.clone(), (*foley).clone());
 
             let hit_test = app.state::<HitTestState>();
             hit_test.start_polling(main_window);
@@ -90,6 +98,9 @@ fn main() {
             actions::execute_action,
             actions::set_focus_assist,
             hit_test::report_interactive_rects,
+            os_foley::set_foley_muted,
+            os_foley::set_foley_volume,
+            os_foley::get_foley_state,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FrontierShell");

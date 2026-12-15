@@ -53,7 +53,7 @@ Every layer is engineered around a strict hardware envelope so the host stays re
 | **Phase 1** | `frontier-wallpaper` — Lively WebGL2 frontier vista, dynamic time-of-day cycle, dust/ember particles, `livelyPropertyListener` controls, Iris Xe GPU pinning & deploy script (`01-deploy-wallpaper.ps1`). | **Complete** |
 | **Phase 2** | `frontier-shell` — Tauri v2 + Rust overlay (`FrontierShell.exe`), radial weapon wheel, Camp Telemetry HUD (`JetBrains Mono`), Dead Eye focus mode, Win32 click-through, global hotkeys, system tray & `02-setup-frontiershell.ps1`. | **Complete** |
 | **Phase 3** | Native Windows polish — Windhawk Taskbar/Start/Notifications/Explorer/Clock JSONs, Nilesoft Shell `.nss` context menus, custom Western cursors (`build_cursors.py`), font notes & `03-apply-native-shell.ps1`. | **Complete** |
-| **Phase 4** | End-to-end soak test on Windows 11 26H2 (`< 60 MB VRAM`, `< 70 MB RAM`, 0% idle spike), game-mode handoff verification, and release packaging. | Planned |
+| **Phase 4** | Tactile OS-wide sound engine — 48kHz acoustic foley pack (`build_foley_pack.py`), Rust `rodio` + `SetWinEventHook` OS foley daemon, `SHQueryUserNotificationState` + foreground-app smart auto-mute, Windows sound scheme (`04-apply-foley-scheme.ps1`). | **Complete** |
 
 ---
 
@@ -91,7 +91,8 @@ frontier-os/
 │   │   ├── 01-deploy-wallpaper.ps1   # Lively install, Iris Xe pin & wallpaper zip
 │   │   ├── 02-setup-frontiershell.ps1# FrontierShell Iris Xe pin & Startup shortcut
 │   │   ├── 03-apply-native-shell.ps1 # Windhawk, Nilesoft Shell & Frontier cursors
-│   │   └── 99-emergency-restore.ps1  # Kill switch, cursor reset & Explorer restart
+│   │   ├── 04-apply-foley-scheme.ps1 # Windows acoustic foley sound scheme
+│   │   └── 99-emergency-restore.ps1  # Kill switch, cursor/sound reset & Explorer restart
 │   ├── windhawk/                 # Phase 3: Windhawk mod JSON exports
 │   ├── nilesoft/                 # Phase 3: Nilesoft Shell .nss context menu config
 │   ├── assets/

@@ -117,7 +117,41 @@ public static class FrontierRestoreCursorApi {
     }
 }
 
-# 4. Restart Windows Explorer cleanly
+# 4. Restore Windows default sound scheme if FrontierOS sound scheme is active
+$schemesRoot = 'HKCU:\AppEvents\Schemes'
+if (Test-Path $schemesRoot) {
+    try {
+        $activeSoundScheme = (Get-ItemProperty -Path $schemesRoot -Name '(Default)' -ErrorAction SilentlyContinue).'(Default)'
+        if ($activeSoundScheme -eq 'FrontierOS') {
+            Set-ItemProperty -Path $schemesRoot -Name '(Default)' -Value '.Default' -Type String
+            $defaultApps = Join-Path $schemesRoot 'Apps\.Default'
+            foreach ($ev in @('Notification.Default', 'SystemNotification', 'DeviceConnect', 'DeviceDisconnect', 'LowBatteryAlarm', 'CriticalBatteryAlarm')) {
+                $evDir = Join-Path $defaultApps $ev
+                $curKey = Join-Path $evDir '.Current'
+                $defKey = Join-Path $evDir '.Default'
+                if (Test-Path $curKey) {
+                    $defSound = ''
+                    if (Test-Path $defKey) {
+                        $val = (Get-ItemProperty -Path $defKey -Name '(Default)' -ErrorAction SilentlyContinue).'(Default)'
+                        if ($null -ne $val) {
+                            $defSound = [string]$val
+                        }
+                    }
+                    Set-ItemProperty -Path $curKey -Name '(Default)' -Value $defSound -Type String
+                }
+            }
+            Write-Host ' [RESTORED]    Windows default sound scheme (.Default)' -ForegroundColor Green
+        }
+        else {
+            Write-Host ' [SKIPPED]     Sound scheme is not FrontierOS' -ForegroundColor DarkGray
+        }
+    }
+    catch {
+        Write-Host (' [WARN]        Could not reset sound scheme: ' + $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
+
+# 5. Restart Windows Explorer cleanly
 Write-Host '--------------------------------------------------------------------' -ForegroundColor DarkGray
 try {
     $explorers = @(Get-Process -Name 'explorer' -ErrorAction SilentlyContinue)

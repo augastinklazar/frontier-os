@@ -1,3 +1,4 @@
+use crate::os_foley::{OsFoleyState, PowerCueTracker};
 use serde::Serialize;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
@@ -102,13 +103,22 @@ impl TelemetryState {
         latest.clone()
     }
 
-    pub fn start_streaming(&self, app: AppHandle) {
+    pub fn start_streaming(&self, app: AppHandle, foley: OsFoleyState) {
         let state = self.clone();
-        thread::spawn(move || loop {
-            thread::sleep(Duration::from_millis(1500));
-            let snapshot = state.refresh();
-            if app.emit("frontier:telemetry", &snapshot).is_err() {
-                break;
+        thread::spawn(move || {
+            let mut power_tracker = PowerCueTracker::default();
+            let initial = state.current();
+            let _ = power_tracker.evaluate(initial.battery_percent, initial.battery_charging);
+
+            loop {
+                thread::sleep(Duration::from_millis(1500));
+                let snapshot = state.refresh();
+                for cue in power_tracker.evaluate(snapshot.battery_percent, snapshot.battery_charging) {
+                    foley.play(cue);
+                }
+                if app.emit("frontier:telemetry", &snapshot).is_err() {
+                    break;
+                }
             }
         });
     }

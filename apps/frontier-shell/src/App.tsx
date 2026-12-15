@@ -163,6 +163,7 @@ export default function App() {
     setMuted((prev) => {
       const next = !prev;
       foleySynth.setMuted(next);
+      bridgeRef.current?.setFoleyMuted?.(next);
       return next;
     });
   }, []);
@@ -172,10 +173,13 @@ export default function App() {
     if (nextVol <= 0.001) {
       setMuted(true);
       foleySynth.setMuted(true);
+      bridgeRef.current?.setFoleyMuted?.(true);
     } else {
       setMuted(false);
       foleySynth.setMuted(false);
       foleySynth.setVolume(nextVol);
+      bridgeRef.current?.setFoleyMuted?.(false);
+      bridgeRef.current?.setFoleyVolume?.(nextVol);
     }
   }, []);
 
