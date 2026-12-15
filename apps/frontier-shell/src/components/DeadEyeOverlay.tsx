@@ -97,7 +97,7 @@ export function DeadEyeOverlay({ active, onExit, onSessionComplete }: DeadEyeOve
       <div
         data-interactive-region={active ? 'dead-eye-watch' : undefined}
         aria-hidden={!active}
-        className={`fixed top-4 left-1/2 -translate-x-1/2 transition-all duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed top-4 left-1/2 -translate-x-1/2 transition-[transform,opacity] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           active
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 -translate-y-6 pointer-events-none'

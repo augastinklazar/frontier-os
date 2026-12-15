@@ -265,7 +265,7 @@ export function ArthursLedger({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => switchTab(tab.id)}
-                  className={`px-4 py-2 font-heading text-xs tracking-[0.11em] uppercase rounded-t-[3px] border border-b-0 transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-4 py-2 font-heading text-xs tracking-[0.11em] uppercase rounded-t-[3px] border border-b-0 transition-colors whitespace-nowrap cursor-pointer ${
                     selected
                       ? 'bg-[#E6D9BE] text-[#11100E] border-[#8A6B45] font-bold translate-y-[1px] z-10'
                       : 'bg-[#1D1A17] text-[#C89F5D] border-[#C89F5D]/35 hover:bg-[#2B241E] hover:text-[#E6D9BE]'
@@ -458,7 +458,7 @@ export function ArthursLedger({
                               <span
                                 aria-hidden="true"
                                 data-struck={bounty.completed ? 'true' : 'false'}
-                                className={`pointer-events-none absolute left-0 right-0 top-[52%] h-[2px] -translate-y-1/2 bg-[#B81D24] rounded-full origin-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                className={`pointer-events-none absolute left-0 right-0 top-[52%] h-[2px] -translate-y-1/2 bg-[#B81D24] rounded-full origin-left transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                   bounty.completed ? 'scale-x-100 opacity-90' : 'scale-x-0 opacity-0'
                                 }`}
                               />

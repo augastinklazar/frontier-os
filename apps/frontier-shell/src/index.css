@@ -195,6 +195,16 @@ input[type="range"].frontier-slider::-webkit-slider-thumb {
   border-radius: 2px;
 }
 
+/* Automatic Campfire Eco Mode (<= 25% unplugged battery) */
+[data-eco-mode="true"] .frontier-film-grain,
+[data-eco-mode="true"] .core-critical-pulse {
+  animation: none !important;
+}
+
+[data-eco-mode="true"] svg {
+  filter: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .frontier-film-grain,
   .core-critical-pulse,

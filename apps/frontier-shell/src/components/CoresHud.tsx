@@ -113,7 +113,7 @@ export function CoresHud({ telemetry, honor, onOpenTelemetry }: CoresHudProps) {
         aria-hidden={!hovered}
         data-testid="cores-tooltip"
         data-visible={hovered ? 'true' : 'false'}
-        className={`mb-2.5 w-60 p-3 bg-[#11100E]/95 border border-[#C89F5D]/50 rounded-[2px] shadow-[0_14px_32px_rgba(0,0,0,0.85)] text-[#E6D9BE] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`mb-2.5 w-60 p-3 bg-[#11100E]/95 border border-[#C89F5D]/50 rounded-[2px] shadow-[0_14px_32px_rgba(0,0,0,0.85)] text-[#E6D9BE] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           hovered
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-2 pointer-events-none'
@@ -187,21 +187,23 @@ export function CoresHud({ telemetry, honor, onOpenTelemetry }: CoresHudProps) {
           data-honor={clampedHonor}
         >
           <div className="relative h-2 w-full bg-[#11100E]/92 border border-[#C89F5D]/40 rounded-[1px] overflow-visible shadow-[0_3px_10px_rgba(0,0,0,0.75)]">
-            {/* Crimson low-honor left notch & brass fill */}
+            {/* Crimson low-honor left notch & brass fill (composited transform only) */}
             <div
-              className="h-full bg-[#C89F5D] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{ width: `${clampedHonor}%` }}
+              className="h-full w-full origin-left bg-[#C89F5D] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `scaleX(${clampedHonor / 100})` }}
             />
             {/* Center neutral tick */}
             <span
               aria-hidden="true"
               className="absolute top-0 bottom-0 left-1/2 w-[1px] bg-[#11100E]/80"
             />
-            {/* Sliding Stetson Cowboy Hat Honor Marker */}
+            {/* Sliding Stetson Cowboy Hat Honor Marker (composited transform only) */}
             <span
               aria-hidden="true"
-              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-[#E6D9BE] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{ left: `${clampedHonor}%` }}
+              className="absolute top-1/2 left-0 text-[#E6D9BE] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: `translate3d(${((clampedHonor / 100) * 164).toFixed(1)}px, -50%, 0) translateX(-50%)`,
+              }}
             >
               <WoodcutIcon name="honor-hat" size={18} />
             </span>

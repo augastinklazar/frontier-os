@@ -175,7 +175,7 @@ catch {
     Write-Host (' [FAIL]        explorer.exe restart failed: ' + $_.Exception.Message) -ForegroundColor Red
 }
 
-# 4. Locate latest baseline backup directory and print recovery instructions
+# 6. Locate latest baseline backup directory and print recovery instructions
 $ScriptsDir = $PSScriptRoot
 $SystemDir = Split-Path -Parent $ScriptsDir
 $BackupsRoot = Join-Path $SystemDir 'backups'

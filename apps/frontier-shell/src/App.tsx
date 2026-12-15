@@ -445,10 +445,13 @@ export default function App() {
     });
   };
 
+  const campfireEcoActive = !telemetry.batteryCharging && telemetry.batteryPercent <= 25;
+
   return (
     <main
       data-testid="frontiershell-root"
       data-mode={overlayMode ? 'overlay' : 'preview'}
+      data-eco-mode={campfireEcoActive ? 'true' : 'false'}
       className="relative w-screen h-screen overflow-hidden"
       style={{
         backgroundColor: overlayMode ? 'transparent' : '#11100E',
@@ -500,8 +503,10 @@ export default function App() {
         </div>
       ) : null}
 
-      {/* 2% GPU-Composited Animated Film Grain */}
-      <div aria-hidden="true" className="frontier-film-grain fixed inset-0 z-10 pointer-events-none" />
+      {/* 2% GPU-Composited Animated Film Grain (automatically paused in Campfire Eco Mode) */}
+      {!campfireEcoActive ? (
+        <div aria-hidden="true" className="frontier-film-grain fixed inset-0 z-10 pointer-events-none" />
+      ) : null}
 
       {/* 1. Dead Eye Mode Peripheral Vignette & Brass Pocket Watch */}
       <DeadEyeOverlay
