@@ -15,7 +15,8 @@
 param(
     [switch]$SkipWinget,
     [switch]$SkipNilesoft,
-    [switch]$SkipCursors
+    [switch]$SkipCursors,
+    [switch]$SkipIcons
 )
 
 Set-StrictMode -Version Latest
@@ -23,9 +24,11 @@ $ErrorActionPreference = 'Stop'
 
 $ScriptsDir = $PSScriptRoot
 $SystemDir = Split-Path -Parent $ScriptsDir
+$RepoRootDir = Split-Path -Parent (Split-Path -Parent $SystemDir)
 $NilesoftSrcDir = Join-Path $SystemDir 'nilesoft'
 $WindhawkSrcDir = Join-Path $SystemDir 'windhawk'
 $CursorsSrcDir = Join-Path $SystemDir 'assets\cursors'
+$IconsSrcDir = Join-Path $SystemDir 'assets\icons'
 
 function Find-WindhawkExe {
     $candidates = @(
@@ -190,17 +193,109 @@ public static class FrontierCursorApi {
     }
 }
 
-# 4. Windhawk Windows 11 26H2 one-by-one import checklist
+# 4. Apply Engraved Frontier Folder Icons (Shell Icons + desktop.ini)
+function Set-FrontierFolderDesktopIni {
+    param(
+        [Parameter(Mandatory = $true)][string]$FolderPath,
+        [Parameter(Mandatory = $true)][string]$IconPath
+    )
+
+    if (-not (Test-Path $FolderPath)) {
+        return $false
+    }
+
+    $iniPath = Join-Path $FolderPath 'desktop.ini'
+    $bakPath = Join-Path $FolderPath 'desktop.ini.frontier-bak'
+    if (Test-Path $iniPath) {
+        $existing = Get-Content -Path $iniPath -Raw -ErrorAction SilentlyContinue
+        if ($existing -and ($existing -notmatch 'FrontierOS-v2-FolderIcon') -and -not (Test-Path $bakPath)) {
+            Copy-Item -Path $iniPath -Destination $bakPath -Force
+        }
+        attrib -s -h -r $iniPath 2>$null
+    }
+
+    $iniBody = @"
+; FrontierOS-v2-FolderIcon
+[.ShellClassInfo]
+IconResource=$IconPath,0
+[ViewState]
+Mode=
+Vid=
+FolderType=Generic
+"@
+    Set-Content -Path $iniPath -Value $iniBody -Encoding ASCII -Force
+    attrib +s +h $iniPath 2>$null
+    attrib +r $FolderPath 2>$null
+    return $true
+}
+
+if (-not $SkipIcons) {
+    $requiredIcons = @{
+        DefaultFolder = (Join-Path $IconsSrcDir 'frontier-folder.ico')
+        CodeChest     = (Join-Path $IconsSrcDir 'frontier-code-chest.ico')
+        Satchel       = (Join-Path $IconsSrcDir 'frontier-downloads-satchel.ico')
+        Gramophone    = (Join-Path $IconsSrcDir 'frontier-media-gramophone.ico')
+    }
+
+    $missingIcons = @($requiredIcons.Values | Where-Object { -not (Test-Path $_) })
+    if ($missingIcons.Count -gt 0) {
+        Write-Host ' [WARN]  Missing folder icons. Run "python system\assets\icons\build_folder_icons.py" first.' -ForegroundColor Yellow
+    }
+    else {
+        try {
+            $shellIconsKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
+            $backupIconsKey = 'HKCU:\Software\FrontierOS\Backup\ShellIcons'
+            if (-not (Test-Path $shellIconsKey)) {
+                New-Item -Path $shellIconsKey -Force | Out-Null
+            }
+            if (-not (Test-Path $backupIconsKey)) {
+                New-Item -Path $backupIconsKey -Force | Out-Null
+            }
+
+            foreach ($slot in @('3', '4')) {
+                $existingVal = (Get-ItemProperty -Path $shellIconsKey -Name $slot -ErrorAction SilentlyContinue).$slot
+                if ($null -ne $existingVal -and ([string]$existingVal -notmatch 'frontier-folder\.ico')) {
+                    Set-ItemProperty -Path $backupIconsKey -Name $slot -Value ([string]$existingVal) -Type String
+                }
+                Set-ItemProperty -Path $shellIconsKey -Name $slot -Value ($requiredIcons['DefaultFolder'] + ',0') -Type String
+            }
+
+            $appliedCount = 0
+            if (Set-FrontierFolderDesktopIni -FolderPath (Join-Path $HOME 'Downloads') -IconPath $requiredIcons['Satchel']) { $appliedCount++ }
+            if (Set-FrontierFolderDesktopIni -FolderPath (Join-Path $HOME 'Music') -IconPath $requiredIcons['Gramophone']) { $appliedCount++ }
+            if (Set-FrontierFolderDesktopIni -FolderPath $RepoRootDir -IconPath $requiredIcons['CodeChest']) { $appliedCount++ }
+
+            if (-not ([System.Management.Automation.PSTypeName]'FrontierShellNotifyApi').Type) {
+                Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class FrontierShellNotifyApi {
+    [DllImport("shell32.dll")]
+    public static extern void SHChangeNotify(int wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
+}
+"@
+            }
+            [FrontierShellNotifyApi]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
+            Write-Host (" [PASS]  Applied FrontierOS v2.0 folder icons (Shell Icons + $appliedCount folder desktop.ini).") -ForegroundColor Green
+        }
+        catch {
+            Write-Host (' [WARN]  Could not apply folder icons: ' + $_.Exception.Message) -ForegroundColor Yellow
+        }
+    }
+}
+
+# 5. Windhawk Windows 11 26H2 one-by-one import checklist
 Write-Host ''
 Write-Host '====================================================================' -ForegroundColor DarkYellow
-Write-Host ' Windhawk Safe Import Checklist (Windows 11 26H2)' -ForegroundColor Yellow
+Write-Host ' Windhawk v2.0 Safe Import Checklist (Windows 11 26H2)' -ForegroundColor Yellow
 Write-Host '====================================================================' -ForegroundColor DarkYellow
 Write-Host ' Enable ONE mod at a time and confirm Explorer stability after each:' -ForegroundColor White
 Write-Host ('  1. Taskbar Clock Customization          <- ' + (Join-Path $WindhawkSrcDir 'taskbar-clock-frontier.json')) -ForegroundColor Gray
 Write-Host ('  2. Windows 11 Notification Center Styler<- ' + (Join-Path $WindhawkSrcDir 'notifications-frontier.json')) -ForegroundColor Gray
-Write-Host ('  3. Windows 11 Taskbar Styler            <- ' + (Join-Path $WindhawkSrcDir 'taskbar-frontier.json')) -ForegroundColor Gray
+Write-Host ('  3. Windows 11 Taskbar Styler (v2.0)     <- ' + (Join-Path $WindhawkSrcDir 'taskbar-frontier.json')) -ForegroundColor Gray
 Write-Host ('  4. Windows 11 Start Menu Styler         <- ' + (Join-Path $WindhawkSrcDir 'start-menu-frontier.json')) -ForegroundColor Gray
-Write-Host ('  5. Windows 11 File Explorer Styler      <- ' + (Join-Path $WindhawkSrcDir 'explorer-frontier.json')) -ForegroundColor Gray
+Write-Host ('  5. Windows 11 File Explorer Styler (v2) <- ' + (Join-Path $WindhawkSrcDir 'explorer-frontier.json')) -ForegroundColor Gray
+Write-Host '  6. Optional: Taskbar auto-hide when maximized (taskbar-auto-hide-when-maximized)' -ForegroundColor DarkGray
 Write-Host ''
 Write-Host ' Emergency rollback anytime:' -ForegroundColor Cyan
 Write-Host '   powershell -ExecutionPolicy Bypass -File .\system\scripts\99-emergency-restore.ps1' -ForegroundColor Gray

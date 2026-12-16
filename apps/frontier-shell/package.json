@@ -1,22 +1,24 @@
 {
   "name": "frontier-shell",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=1420 --strictPort --host=127.0.0.1",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "tsx --test src/utils/frontier.test.ts",
+    "test": "tsx --test src/utils/frontier.test.ts src/utils/campClock.test.ts",
     "lint": "tsc --noEmit",
     "tauri": "tauri"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",
+    "@types/three": "^0.187.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
-    "react-dom": "^19.0.1"
+    "react-dom": "^19.0.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

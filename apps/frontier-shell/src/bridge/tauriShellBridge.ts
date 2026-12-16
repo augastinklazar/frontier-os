@@ -70,6 +70,11 @@ export class TauriShellBridge implements ShellBridge {
       ['frontier:toggle-ledger', () => this.emit({ type: 'toggleLedger' })],
       ['frontier:toggle-hud', () => this.emit({ type: 'toggleHudVisibility' })],
       ['frontier:toggle-mute', () => this.emit({ type: 'toggleMute' })],
+      ['frontier:toggle-camp', () => this.emit({ type: 'toggleCamp' })],
+      [
+        'frontier:ambience-duck',
+        (payload) => this.emit({ type: 'ambienceDuck', ducked: Boolean(payload) }),
+      ],
     ];
 
     for (const [eventName, handler] of registrations) {

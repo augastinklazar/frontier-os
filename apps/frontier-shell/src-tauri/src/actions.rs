@@ -149,7 +149,7 @@ fn read_or_seed_config(path: &PathBuf) -> ActionsConfig {
     defaults
 }
 
-fn shell_open(target: &str) -> Result<(), String> {
+pub(crate) fn shell_open(target: &str) -> Result<(), String> {
     #[cfg(windows)]
     {
         use std::os::windows::ffi::OsStrExt;

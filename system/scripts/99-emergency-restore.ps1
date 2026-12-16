@@ -151,6 +151,75 @@ if (Test-Path $schemesRoot) {
     }
 }
 
+# 4b. Restore FrontierOS v2.0 Folder Icons (Shell Icons + desktop.ini)
+$shellIconsKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
+$backupIconsKey = 'HKCU:\Software\FrontierOS\Backup\ShellIcons'
+$iconsChanged = $false
+if (Test-Path $shellIconsKey) {
+    try {
+        foreach ($slot in @('3', '4')) {
+            $curVal = (Get-ItemProperty -Path $shellIconsKey -Name $slot -ErrorAction SilentlyContinue).$slot
+            if ($null -ne $curVal -and ([string]$curVal -match 'frontier-folder\.ico')) {
+                $bakVal = if (Test-Path $backupIconsKey) { (Get-ItemProperty -Path $backupIconsKey -Name $slot -ErrorAction SilentlyContinue).$slot } else { $null }
+                if (-not [string]::IsNullOrWhiteSpace([string]$bakVal)) {
+                    Set-ItemProperty -Path $shellIconsKey -Name $slot -Value ([string]$bakVal) -Type String
+                }
+                else {
+                    Remove-ItemProperty -Path $shellIconsKey -Name $slot -ErrorAction SilentlyContinue
+                }
+                $iconsChanged = $true
+            }
+        }
+    }
+    catch {
+        Write-Host (' [WARN]        Could not reset Shell Icons registry: ' + $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
+
+$RepoRootRestore = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+foreach ($folder in @((Join-Path $HOME 'Downloads'), (Join-Path $HOME 'Music'), $RepoRootRestore)) {
+    if (-not (Test-Path $folder)) { continue }
+    $iniPath = Join-Path $folder 'desktop.ini'
+    $bakPath = Join-Path $folder 'desktop.ini.frontier-bak'
+    try {
+        if (Test-Path $bakPath) {
+            attrib -s -h -r $iniPath 2>$null
+            Move-Item -Path $bakPath -Destination $iniPath -Force
+            attrib +s +h $iniPath 2>$null
+            $iconsChanged = $true
+        }
+        elseif (Test-Path $iniPath) {
+            $rawIni = Get-Content -Path $iniPath -Raw -ErrorAction SilentlyContinue
+            if ($rawIni -and ($rawIni -match 'FrontierOS-v2-FolderIcon')) {
+                attrib -s -h -r $iniPath 2>$null
+                Remove-Item -Path $iniPath -Force
+                $iconsChanged = $true
+            }
+        }
+    }
+    catch {
+        Write-Host (' [WARN]        Could not restore folder icon in ' + $folder + ': ' + $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
+
+if ($iconsChanged) {
+    if (-not ([System.Management.Automation.PSTypeName]'FrontierRestoreIconNotifyApi').Type) {
+        Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class FrontierRestoreIconNotifyApi {
+    [DllImport("shell32.dll")]
+    public static extern void SHChangeNotify(int wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
+}
+"@
+    }
+    [FrontierRestoreIconNotifyApi]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
+    Write-Host ' [RESTORED]    Windows folder icons (Shell Icons & desktop.ini)' -ForegroundColor Green
+}
+else {
+    Write-Host ' [SKIPPED]     No FrontierOS v2.0 folder icons active' -ForegroundColor DarkGray
+}
+
 # 5. Restart Windows Explorer cleanly
 Write-Host '--------------------------------------------------------------------' -ForegroundColor DarkGray
 try {

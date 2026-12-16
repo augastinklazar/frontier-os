@@ -2,6 +2,7 @@
 
 mod actions;
 mod audio_guard;
+mod camp;
 mod hit_test;
 mod os_foley;
 mod telemetry;
@@ -21,6 +22,7 @@ fn register_shortcut_safe(app: &tauri::AppHandle, shortcut: Shortcut, label: &st
 }
 
 fn main() {
+    let sc_camp = Shortcut::new(Some(Modifiers::ALT), Code::KeyC);
     let sc_wheel = Shortcut::new(Some(Modifiers::ALT), Code::Space);
     let sc_dead_eye = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyD);
     let sc_ledger = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyJ);
@@ -40,7 +42,9 @@ fn main() {
                     if event.state() != ShortcutState::Pressed {
                         return;
                     }
-                    if shortcut == &sc_wheel {
+                    if shortcut == &sc_camp {
+                        let _ = app.emit("frontier:toggle-camp", ());
+                    } else if shortcut == &sc_wheel {
                         let _ = app.emit("frontier:toggle-wheel", ());
                     } else if shortcut == &sc_dead_eye {
                         let _ = app.emit("frontier:toggle-dead-eye", ());
@@ -75,6 +79,7 @@ fn main() {
             let _ = main_window.set_ignore_cursor_events(true);
 
             let app_handle = app.handle();
+            register_shortcut_safe(app_handle, sc_camp, "Alt+C");
             register_shortcut_safe(app_handle, sc_wheel, "Alt+Space");
             register_shortcut_safe(app_handle, sc_dead_eye, "Ctrl+Shift+D");
             register_shortcut_safe(app_handle, sc_ledger, "Ctrl+Shift+J");
@@ -101,6 +106,14 @@ fn main() {
             os_foley::set_foley_muted,
             os_foley::set_foley_volume,
             os_foley::get_foley_state,
+            camp::camp_get_pinned_vaults,
+            camp::camp_get_recent_files,
+            camp::camp_get_git_repos,
+            camp::camp_get_bookmarks,
+            camp::camp_open_path,
+            camp::camp_open_url,
+            camp::camp_get_media_state,
+            camp::camp_control_media,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FrontierShell");

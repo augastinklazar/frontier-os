@@ -15,6 +15,13 @@ struct TrayToastPayload<'a> {
 }
 
 pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+    let toggle_camp = MenuItem::with_id(
+        app,
+        "toggle_camp",
+        "Toggle Living Camp (Alt+C)",
+        true,
+        None::<&str>,
+    )?;
     let toggle_hud = MenuItem::with_id(app, "toggle_hud", "Show / Hide HUD", true, None::<&str>)?;
     let toggle_mute = MenuItem::with_id(app, "toggle_mute", "Toggle Foley Mute", true, None::<&str>)?;
     let reload_cfg = MenuItem::with_id(
@@ -27,13 +34,19 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let sep = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, "quit", "Quit FrontierShell", true, None::<&str>)?;
 
-    let menu = Menu::with_items(app, &[&toggle_hud, &toggle_mute, &reload_cfg, &sep, &quit])?;
+    let menu = Menu::with_items(
+        app,
+        &[&toggle_camp, &toggle_hud, &toggle_mute, &reload_cfg, &sep, &quit],
+    )?;
 
     let mut builder = TrayIconBuilder::with_id("frontier-shell-tray")
         .menu(&menu)
-        .tooltip("FrontierShell — FrontierOS Overlay")
+        .tooltip("FrontierShell — FrontierOS v2.0")
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| match event.id.as_ref() {
+            "toggle_camp" => {
+                let _ = app.emit("frontier:toggle-camp", ());
+            }
             "toggle_hud" => {
                 let _ = app.emit("frontier:toggle-hud", ());
             }

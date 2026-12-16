@@ -96,6 +96,24 @@ pub fn should_suppress_os_foley(user_muted: bool) -> bool {
     false
 }
 
+pub fn should_duck_camp_ambience(user_muted: bool, external_media_playing: bool) -> bool {
+    if user_muted {
+        return true;
+    }
+    if external_media_playing {
+        return true;
+    }
+    if is_fullscreen_or_busy() {
+        return true;
+    }
+    if let Some(proc_name) = foreground_process_name() {
+        if is_muted_process_name(&proc_name) {
+            return true;
+        }
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -113,5 +131,11 @@ mod tests {
     #[test]
     fn user_mute_always_suppresses() {
         assert!(should_suppress_os_foley(true));
+    }
+
+    #[test]
+    fn camp_ambience_ducks_for_mute_or_external_media() {
+        assert!(should_duck_camp_ambience(true, false));
+        assert!(should_duck_camp_ambience(false, true));
     }
 }

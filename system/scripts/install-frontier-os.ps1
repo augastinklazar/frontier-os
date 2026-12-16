@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    FrontierOS v1.0.0 Master Installer (Windows 11 26H2).
+    FrontierOS v2.0.0 Master Installer (Windows 11 26H2).
 
 .DESCRIPTION
     Orchestrates all FrontierOS phases in order:
@@ -28,17 +28,17 @@ $Steps = @(
     @{ Id = '00'; File = '00-backup-windows.ps1';     Label = 'Windows Baseline Backup & Restore Point'; Optional = $true;  ExtraArgs = @{} },
     @{ Id = '01'; File = '01-deploy-wallpaper.ps1';   Label = 'Lively Wallpaper Deploy & Iris Xe Pin';   Optional = $false; ExtraArgs = @{} },
     @{ Id = '02'; File = '02-setup-frontiershell.ps1';Label = 'FrontierShell Setup & Iris Xe Pin';       Optional = $false; ExtraArgs = if ($RegisterStartup) { @{ RegisterStartup = $true } } else { @{} } },
-    @{ Id = '03'; File = '03-apply-native-shell.ps1'; Label = 'Windhawk, Nilesoft & Frontier Cursors';   Optional = $false; ExtraArgs = @{} },
+    @{ Id = '03'; File = '03-apply-native-shell.ps1'; Label = 'Windhawk v2, Nilesoft, Cursors & Icons';Optional = $false; ExtraArgs = @{} },
     @{ Id = '04'; File = '04-apply-foley-scheme.ps1'; Label = 'Windows Acoustic Foley Sound Scheme';     Optional = $false; ExtraArgs = @{} }
 )
 
 Write-Host ''
 Write-Host '====================================================================' -ForegroundColor DarkYellow
 if ($DryRun) {
-    Write-Host ' FrontierOS v1.0.0 Master Installer [DRY RUN]' -ForegroundColor Yellow
+    Write-Host ' FrontierOS v2.0.0 Master Installer [DRY RUN]' -ForegroundColor Yellow
 }
 else {
-    Write-Host ' FrontierOS v1.0.0 Master Installer' -ForegroundColor Yellow
+    Write-Host ' FrontierOS v2.0.0 Master Installer' -ForegroundColor Yellow
 }
 Write-Host '====================================================================' -ForegroundColor DarkYellow
 
@@ -84,13 +84,14 @@ foreach ($step in $Steps) {
 
 Write-Host ''
 Write-Host '====================================================================' -ForegroundColor DarkYellow
-Write-Host ' FrontierOS v1.0.0 Installation Checklist' -ForegroundColor Yellow
+Write-Host ' FrontierOS v2.0.0 Installation Checklist' -ForegroundColor Yellow
 Write-Host '====================================================================' -ForegroundColor DarkYellow
 foreach ($row in $Summary) {
     $color = if ($row.Status -like 'PASS*') { 'Green' } elseif ($row.Status -like 'READY*') { 'Cyan' } elseif ($row.Status -like 'SKIP*') { 'DarkGray' } else { 'Red' }
     Write-Host (' [{0}] {1} {2}' -f $row.Step, $row.Label.PadRight(42), $row.Status) -ForegroundColor $color
 }
 Write-Host '--------------------------------------------------------------------' -ForegroundColor DarkYellow
+Write-Host ' Hotkeys: Alt+C Living Camp | Alt+Space Wheel | Ctrl+Shift+D Dead Eye' -ForegroundColor Cyan
 Write-Host ' Next: Verify health with .\system\scripts\verify-health.ps1' -ForegroundColor White
 Write-Host '====================================================================' -ForegroundColor DarkYellow
 Write-Host ''

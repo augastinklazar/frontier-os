@@ -109,6 +109,7 @@ impl TelemetryState {
             let mut power_tracker = PowerCueTracker::default();
             let initial = state.current();
             let _ = power_tracker.evaluate(initial.battery_percent, initial.battery_charging);
+            let mut last_ducked: Option<bool> = None;
 
             loop {
                 thread::sleep(Duration::from_millis(1500));
@@ -116,6 +117,16 @@ impl TelemetryState {
                 for cue in power_tracker.evaluate(snapshot.battery_percent, snapshot.battery_charging) {
                     foley.play(cue);
                 }
+
+                let ducked = crate::audio_guard::should_duck_camp_ambience(
+                    foley.is_muted(),
+                    crate::camp::is_external_media_playing(),
+                );
+                if last_ducked != Some(ducked) {
+                    last_ducked = Some(ducked);
+                    let _ = app.emit("frontier:ambience-duck", ducked);
+                }
+
                 if app.emit("frontier:telemetry", &snapshot).is_err() {
                     break;
                 }

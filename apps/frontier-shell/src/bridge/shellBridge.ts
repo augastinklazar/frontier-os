@@ -60,6 +60,13 @@ export type HostEvent =
     }
   | {
       type: 'toggleMute';
+    }
+  | {
+      type: 'toggleCamp';
+    }
+  | {
+      type: 'ambienceDuck';
+      ducked: boolean;
     };
 
 export interface ShellBridge {
